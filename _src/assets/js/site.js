@@ -341,4 +341,45 @@
     var v = QEC.param(p[0]), s = document.getElementById(p[1]);
     if (v && s) for (var k = 0; k < s.options.length; k++) if (s.options[k].value === v) { s.value = v; break; }
   });
+
+  /* ---------- teachers directory: search + filters (teachers.html) ---------- */
+  var tgrid = document.getElementById("tgrid");
+  if (tgrid && document.querySelector("[data-tf]")) {
+    var tstate = { subject: "any", "class": "any", version: "any", q: "" };
+    var tq = document.getElementById("t-q"), tn = document.getElementById("t-n"), tempty = document.getElementById("t-empty");
+    var tcards = Array.prototype.slice.call(tgrid.querySelectorAll(".tcard"));
+    var has = function (el, attr, v) { return v === "any" || (el.getAttribute(attr) || "").split("|").indexOf(v) !== -1; };
+    var tapply = function () {
+      var shown = 0, q = tstate.q.trim().toLowerCase();
+      tcards.forEach(function (el) {
+        var ok = has(el, "data-subjects", tstate.subject) && has(el, "data-classes", tstate["class"]) && has(el, "data-versions", tstate.version) &&
+          (!q || (el.getAttribute("data-name") || "").indexOf(q) !== -1);
+        el.hidden = !ok; if (ok) shown++;
+      });
+      if (tn) tn.textContent = shown;
+      if (tempty) tempty.hidden = shown !== 0;
+      document.querySelectorAll("[data-tf]").forEach(function (b) { b.setAttribute("aria-pressed", String(tstate[b.getAttribute("data-tf")] === b.getAttribute("data-v"))); });
+    };
+    document.querySelectorAll("[data-tf]").forEach(function (b) { b.addEventListener("click", function () { tstate[b.getAttribute("data-tf")] = b.getAttribute("data-v"); tapply(); }); });
+    if (tq) tq.addEventListener("input", function () { tstate.q = tq.value; tapply(); });
+    var tclr = document.getElementById("t-clear");
+    if (tclr) tclr.addEventListener("click", function () { tstate = { subject: "any", "class": "any", version: "any", q: "" }; if (tq) tq.value = ""; tapply(); });
+    var sp = QEC.param("subject"); if (sp) { tstate.subject = sp; tapply(); }
+  }
+
+  /* ---------- homepage teacher rail ---------- */
+  document.querySelectorAll("[data-rail]").forEach(function (rail) {
+    var band = rail.parentNode, step = function (dir) { rail.scrollBy({ left: dir * Math.max(268, rail.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" }); };
+    var p = band.querySelector("[data-rail-prev]"), n = band.querySelector("[data-rail-next]");
+    if (p) p.addEventListener("click", function () { step(-1); });
+    if (n) n.addEventListener("click", function () { step(1); });
+    if (!reduce) {
+      var paused = false, timer = setInterval(function () {
+        if (paused || document.hidden) return;
+        if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) rail.scrollTo({ left: 0, behavior: "smooth" }); else step(1);
+      }, 4200);
+      ["pointerenter", "focusin", "touchstart"].forEach(function (ev) { rail.addEventListener(ev, function () { paused = true; }, { passive: true }); });
+      rail.addEventListener("pointerleave", function () { paused = false; });
+    }
+  });
 })();

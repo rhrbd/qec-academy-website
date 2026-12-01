@@ -29,6 +29,9 @@ import re
 import shutil
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import team  # noqa: E402  (teacher/staff pages from _src/data/team.json)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src"
 DIST = ROOT / "dist"
@@ -41,7 +44,7 @@ APPS = {
     "sales":   {"host": "sales.qecacademy.com",   "private": True,  "name": "QEC Sales Desk",       "manifest": False},
     "office":  {"host": "office.qecacademy.com",  "private": True,  "name": "QEC Office Console",   "manifest": False},
 }
-NAV_KEYS = ["", "home", "courses", "skillhub", "books", "events", "about", "contact", "account"]
+NAV_KEYS = ["", "home", "courses", "skillhub", "books", "events", "teachers", "about", "contact", "account"]
 META_RE = re.compile(r"^\s*<!--meta(.*?)-->", re.S)
 ATTR_RE = re.compile(r'(\w+)="(.*?)"', re.S)
 INCLUDE_RE = re.compile(r"<!--#include ([\w.-]+)-->")
@@ -55,8 +58,8 @@ def fail(msg):
     sys.exit("ERROR: " + msg)
 
 
-def parse(path):
-    text = read(path)
+def parse(path, text=None):
+    text = read(path) if text is None else text
     m = META_RE.match(text)
     if not m:
         fail(f"{path} has no <!--meta ... --> line at the top")
@@ -168,11 +171,21 @@ def build():
         out_dir = DIST / app
         shutil.copytree(SRC / "assets", out_dir / "assets")
         n = 0
-        for page in sorted(pages_dir.glob("*.html")):
-            meta, body = parse(page)
+        sources = [(p.name, p, None) for p in sorted(pages_dir.glob("*.html"))]
+        if app == "www":
+            team_data = team.load(SRC)
+            generated = team.pages(team_data)
+            clash = {name for name, _ in generated} & {name for name, _, _ in sources}
+            if clash:
+                fail(f"generated team pages clash with hand-written pages: {sorted(clash)}")
+            sources += [(name, pages_dir / name, text) for name, text in generated]
+        for name, page, text in sources:
+            meta, body = parse(page, text)
             if app != "www" and meta["layout"] == "site":
-                fail(f"{app}/{page.name}: private apps cannot use the public site layout")
-            (out_dir / page.name).write_text(render(app, meta, body), encoding="utf-8")
+                fail(f"{app}/{name}: private apps cannot use the public site layout")
+            if app == "www":
+                body = team.expand(body, team_data)
+            (out_dir / name).write_text(render(app, meta, body), encoding="utf-8")
             n += 1
         if not (out_dir / "index.html").exists():
             fail(f"{app} has no index.html")

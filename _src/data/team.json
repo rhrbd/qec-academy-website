@@ -1,0 +1,553 @@
+{
+ "updated": "2026-12-01",
+ "source": "[CORE] Master Database 2026: Teachers and Raw_Teachers tabs; CRM Team tab. Public fields only (no phone, e-mail, ID or PIN).",
+ "departments": [
+  {
+   "key": "leadership",
+   "name": "Leadership"
+  },
+  {
+   "key": "academics",
+   "name": "Academics"
+  },
+  {
+   "key": "student-success",
+   "name": "Student Success & Exams"
+  },
+  {
+   "key": "admissions",
+   "name": "Admissions Desk"
+  },
+  {
+   "key": "technology",
+   "name": "Technology & Automation"
+  }
+ ],
+ "people": [
+  {
+   "name": "Muntasir Fuad",
+   "slug": "muntasir-fuad",
+   "group": "faculty",
+   "employment": "Full-Time",
+   "subjects": [
+    "Math",
+    "Science"
+   ],
+   "batches": [
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "Math",
+      "Science"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Shanjida Afrin",
+   "slug": "shanjida-afrin",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "Math"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "Math"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Night",
+     "version": "EV",
+     "subjects": [
+      "Math"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ramisha Anjum",
+   "slug": "ramisha-anjum",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "English",
+    "Math"
+   ],
+   "batches": [
+    {
+     "class": "Class 5",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "English",
+      "Math"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Night",
+     "version": "EV",
+     "subjects": [
+      "English"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Shams Ul Arefin Nibir",
+   "slug": "shams-ul-arefin-nibir",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "Science"
+   ],
+   "batches": [
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "Science"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Night",
+     "version": "EV",
+     "subjects": [
+      "Science"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Zahir Abbas Chowdhury",
+   "slug": "zahir-abbas-chowdhury",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "Science",
+    "Social Science",
+    "ICT"
+   ],
+   "batches": [
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "Science",
+      "Social Science",
+      "ICT"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Md. Rifat Hasan",
+   "slug": "md-rifat-hasan",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "Math"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Math"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Math"
+     ]
+    }
+   ],
+   "title": "Technology & Automation Officer",
+   "dept": "technology"
+  },
+  {
+   "name": "Tasnim Tabassum",
+   "slug": "tasnim-tabassum",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "English",
+    "Science",
+    "Social Science"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 4",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "English",
+      "Science"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "English",
+      "Science"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "Social Science"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Science"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mahin Rijowana",
+   "slug": "mahin-rijowana",
+   "group": "faculty",
+   "employment": "Full-Time",
+   "subjects": [
+    "English"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Joyeeta Barua",
+   "slug": "joyeeta-barua",
+   "group": "faculty",
+   "employment": "Full-Time",
+   "subjects": [
+    "Bangla",
+    "Science",
+    "Social Science"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Bangla"
+     ]
+    },
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "Bangla",
+      "Science",
+      "Social Science"
+     ]
+    },
+    {
+     "class": "Class 4",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Social Science"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Bangla"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Social Science"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Koushik Barua",
+   "slug": "koushik-barua",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "Math"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Math"
+     ]
+    },
+    {
+     "class": "Class 4",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Math"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Math"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Math"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rownak Jahan Noor",
+   "slug": "rownak-jahan-noor",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "English"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 4",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "EV",
+     "subjects": [
+      "English"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sabera Hossain Lia",
+   "slug": "sabera-hossain-lia",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "Bangla",
+    "Math"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Bangla",
+      "Math"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Bangla",
+      "Math"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Baizid Hafiz",
+   "slug": "baizid-hafiz",
+   "group": "faculty",
+   "employment": "Full-Time",
+   "subjects": [
+    "English",
+    "Social Science",
+    "Bangla"
+   ],
+   "batches": [
+    {
+     "class": "Class 4",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "English"
+     ]
+    },
+    {
+     "class": "Class 5",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Social Science"
+     ]
+    },
+    {
+     "class": "Class 6",
+     "shift": "Night",
+     "version": "BV",
+     "subjects": [
+      "Bangla"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lutfun Nahar Anika",
+   "slug": "lutfun-nahar-anika",
+   "group": "faculty",
+   "employment": "Part-Time",
+   "subjects": [
+    "Bangla",
+    "Math"
+   ],
+   "batches": [
+    {
+     "class": "Class 6",
+     "shift": "Afternoon",
+     "version": "BV",
+     "subjects": [
+      "Bangla",
+      "Math"
+     ]
+    }
+   ],
+   "title": "Chief Executive Officer",
+   "dept": "leadership"
+  },
+  {
+   "name": "Fatema Jannat",
+   "slug": "fatema-jannat",
+   "group": "staff",
+   "title": "Student Success Executive",
+   "also": "Exam Controller",
+   "dept": "student-success"
+  },
+  {
+   "name": "Masuda Rashid",
+   "slug": "masuda-rashid",
+   "group": "staff",
+   "title": "Admission Executive",
+   "also": "Class 6 Admissions",
+   "dept": "admissions"
+  },
+  {
+   "name": "Shahriar Hasan Ivan",
+   "slug": "shahriar-hasan-ivan",
+   "group": "staff",
+   "title": "Admission Executive",
+   "also": "Class 5 and Class 9 Admissions",
+   "dept": "admissions"
+  },
+  {
+   "name": "Shusmita Paul Puja",
+   "slug": "shusmita-paul-puja",
+   "group": "staff",
+   "title": "Admission Executive",
+   "also": "Play to Class 4 Admissions",
+   "dept": "admissions"
+  }
+ ]
+}
