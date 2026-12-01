@@ -23,6 +23,7 @@ Include a partial with: <!--#include gate.html-->
 Run: python3 tools/build.py
 """
 import datetime
+import hashlib
 import html
 import pathlib
 import re
@@ -117,12 +118,28 @@ def render(app, meta, body):
     else:
         out = h + f'<body class="bare" data-app="{app}">\n' + body.strip() + "\n</body>\n</html>\n"
     out = out.replace("{{root}}", "").replace("{{year}}", str(datetime.date.today().year))
+    # Cache-busting: every CSS/JS link gets ?v=<content hash>, so a publish is seen at once
+    # (GitHub Pages / browsers cache assets for up to 10 minutes otherwise).
+    out = re.sub(r'((?:href|src)="assets/(?:css|js)/[\w.-]+\.(?:css|js))"', lambda m: m.group(1) + "?v=" + asset_hash(m.group(1).split('"')[1]) + '"', out)
     for k, v in meta.items():
         out = out.replace("{{m." + k + "}}", v)
     left = sorted(set(re.findall(r"\{\{[\w.>-]+\}\}", out)))
     if left:
         fail(f"{app}: unreplaced placeholders {left}")
     return out
+
+
+_HASHES = {}
+
+
+def asset_hash(rel):
+    """Short content hash of an asset file (relative path like assets/css/site.css)."""
+    if rel not in _HASHES:
+        p = SRC / rel
+        if not p.exists():
+            fail(f"page links a missing asset: {rel}")
+        _HASHES[rel] = hashlib.sha1(p.read_bytes()).hexdigest()[:8]
+    return _HASHES[rel]
 
 
 def write_app_extras(app, out_dir):
