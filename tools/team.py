@@ -113,8 +113,9 @@ def chips(items, kind="chip"):
 
 
 def card(p, level="h3"):
-    data_attr = (f' data-subjects="{e("|".join(p["subjects"]))}" data-classes="{e("|".join(p["classes"]))}"'
-                 f' data-versions="{e("|".join(p["versions"]))}" data-name="{e(p["name"].lower())}"')
+    combos = sorted({f'{b["class"]}/{b["version"]}/{s}' for b in p["batches"] for s in b["subjects"]})
+    data_attr = (f' data-batches="{e("|".join(combos))}" data-subjects="{e("|".join(p["subjects"]))}"'
+                 f' data-name="{e(p["name"].lower())}"')
     badge = f'<span class="tcard-badge">{e(p["title"])}</span>' if p.get("title") else ""
     return (f'<a class="tcard k-{p["key"]}" href="teacher-{p["slug"]}.html"{data_attr} data-tilt>'
             f'<span class="tcard-glow" aria-hidden="true"></span>{avatar(p)}'
@@ -131,8 +132,8 @@ def staff_card(p):
     link_open, link_close = ("<div class=\"tcard tcard-staff k-staff\">", "</div>")
     if p["group"] == "faculty":
         link_open, link_close = (f'<a class="tcard tcard-staff k-{p["key"]}" href="teacher-{p["slug"]}.html">', "</a>")
-    return (link_open + avatar(p) + f'<h4 class="tcard-name">{e(p["name"])}</h4>'
-            f'<span class="tcard-role">{e(p.get("title") or headline(p))}</span>{also}' + link_close)
+    return (link_open + avatar(p) + f'<span class="tcard-txt"><h4 class="tcard-name">{e(p["name"])}</h4>'
+            f'<span class="tcard-role">{e(p.get("title") or headline(p))}</span>{also}</span>' + link_close)
 
 
 def organogram(data):

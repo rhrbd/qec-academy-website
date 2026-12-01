@@ -352,8 +352,14 @@
     var tapply = function () {
       var shown = 0, q = tstate.q.trim().toLowerCase();
       tcards.forEach(function (el) {
-        var ok = has(el, "data-subjects", tstate.subject) && has(el, "data-classes", tstate["class"]) && has(el, "data-versions", tstate.version) &&
-          (!q || (el.getAttribute("data-name") || "").indexOf(q) !== -1);
+        // class, version and subject must all match within ONE batch the teacher takes
+        var all = tstate.subject === "any" && tstate["class"] === "any" && tstate.version === "any";
+        var batchOk = all || (el.getAttribute("data-batches") || "").split("|").some(function (b) {
+          var x = b.split("/");
+          return x.length === 3 && (tstate["class"] === "any" || x[0] === tstate["class"]) && (tstate.version === "any" || x[1] === tstate.version) && (tstate.subject === "any" || x[2] === tstate.subject);
+        });
+        if (!batchOk && tstate["class"] === "any" && tstate.version === "any") batchOk = has(el, "data-subjects", tstate.subject);
+        var ok = batchOk && (!q || (el.getAttribute("data-name") || "").indexOf(q) !== -1);
         el.hidden = !ok; if (ok) shown++;
       });
       if (tn) tn.textContent = shown;

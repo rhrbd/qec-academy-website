@@ -617,7 +617,7 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 .tcard-go .ar{display:inline-block;transition:transform .2s var(--ease)}a.tcard:hover .tcard-go .ar{transform:translateX(4px)}
 .tcard-staff{padding:20px 16px 16px;gap:4px}.tcard-staff .tav{--s:64px}.tcard-staff .tcard-name{font-size:17px}
 /* filter bar */
-.tfilter{display:grid;gap:12px;margin-bottom:28px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-1);position:sticky;top:84px;z-index:6}
+.tfilter{display:grid;gap:12px;margin-bottom:28px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-1)}
 .tfilter .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fsep{width:1px;height:26px;background:var(--line);margin:0 6px}
 .tsearch{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;background:var(--paper);max-width:420px}
@@ -633,8 +633,9 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 .t-stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .t-stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-m);padding:14px 20px;min-width:130px;backdrop-filter:blur(6px)}
 .t-stats b{display:block;font:800 34px/1 var(--f-display);color:var(--amber-300)}.t-stats span{font-size:14px;color:#d9c6dd}
-.t-orbit{position:absolute;right:max(3vw,calc((100vw - var(--wrap))/2));top:50%;width:min(36vw,420px);aspect-ratio:1;transform:translateY(-50%);pointer-events:none;animation:orbit 60s linear infinite}
-.t-orbit .orb{position:absolute;--s:64px;left:50%;top:50%;margin:-32px;transform:rotate(calc(var(--i)*45deg)) translate(min(16vw,190px)) rotate(calc(var(--i)*-45deg))}
+.t-hero .wrap>*{max-width:min(100%,620px)}
+.t-orbit{position:absolute;right:max(2vw,calc((100vw - var(--wrap))/2));top:50%;width:min(30vw,380px);aspect-ratio:1;transform:translateY(-50%);pointer-events:none;animation:orbit 60s linear infinite}
+.t-orbit .orb{position:absolute;--s:64px;left:50%;top:50%;margin:-32px;transform:rotate(calc(var(--i)*45deg)) translate(min(13vw,165px)) rotate(calc(var(--i)*-45deg))}
 .t-orbit .orb i{animation:counter 60s linear infinite}
 @keyframes counter{to{transform:rotate(-360deg)}}
 .t-orbit .orb:nth-child(1){--i:0}.t-orbit .orb:nth-child(2){--i:1}.t-orbit .orb:nth-child(3){--i:2}.t-orbit .orb:nth-child(4){--i:3}
@@ -706,3 +707,8 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 .rail-btn:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
 @media (prefers-reduced-motion:reduce){.t-orbit,.t-orbit .orb i,.p-ring{animation:none}.tcard{transform:none!important}}
 .js .tcard[data-reveal].in{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry))}
+.tcard-txt{display:flex;flex-direction:column;gap:4px;align-items:inherit}
+.org-people .tcard-staff{flex-direction:row;align-items:center;text-align:left;gap:14px;padding:12px 14px}
+.org-people .tcard-staff .tav{--s:52px;margin:0}
+.org-people .tcard-staff .tcard-txt{align-items:flex-start;min-width:0}
+.org-top .org-people .tcard-staff{justify-content:center}
