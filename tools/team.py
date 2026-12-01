@@ -108,6 +108,11 @@ def avatar(p, cls="tav"):
     return f'<span class="{cls} k-{p["key"]}" aria-hidden="true"><i>{e(initials(p["name"]))}</i></span>'
 
 
+def subj_chips(subjects):
+    """One mini chip per subject, each in its own subject colour."""
+    return "".join(f'<span class="mini k-{SUBJECT_KEY.get(x, "ma")}">{e(subj(x))}</span>' for x in subjects)
+
+
 def chips(items, kind="chip"):
     return "".join(f'<span class="{kind}">{e(x)}</span>' for x in items)
 
@@ -123,7 +128,7 @@ def card(p, level="h3"):
             f'<span class="tcard-role">{e(headline(p))}</span>{badge}'
             f'<span class="tcard-meta">{e(class_span(p))}'
             f'{" · " + e(" & ".join(p["versions"])) if p["versions"] else ""}</span>'
-            f'<span class="tcard-subs">{chips([subj(s) for s in p["subjects"]], "mini k-" + p["key"])}</span>'
+            f'<span class="tcard-subs">{subj_chips(p["subjects"])}</span>'
             f'<span class="tcard-go">View Profile <span class="ar" aria-hidden="true">›</span></span></a>')
 
 
@@ -243,7 +248,7 @@ def profile_page(p, data):
     rows = "".join(
         f'<tr><th scope="row">{e(b["class"])}<small>{e(CLASS_TRACK.get(b["class"], ""))}</small></th>'
         f'<td>{e(b["shift"])}</td><td><span class="vtag v-{b["version"].lower()}">{e(b["version"])}</span> {e(VERSION[b["version"]])}</td>'
-        f'<td>{chips([subj(s) for s in b["subjects"]], "mini k-" + SUBJECT_KEY.get(b["subjects"][0], "ma"))}</td></tr>'
+        f'<td>{subj_chips(b["subjects"])}</td></tr>'
         for b in p["batches"])
     timeline = "".join(
         f'<li class="{"on" if c in p["classes"] else ""}"><b>{e(c)}</b><span>{e(CLASS_TRACK[c])}</span></li>' for c in CLASS_ORDER)
@@ -282,7 +287,7 @@ def profile_page(p, data):
     <div>
       <div class="sec-head" data-reveal><span class="kicker">Subjects</span><h2>What {e(fn)} Teaches</h2></div>
       <div class="stiles" data-stagger>{subject_tiles}</div>
-      <div class="sec-head p-sub" data-reveal><span class="kicker">2026 Session</span><h2>Batches</h2><p>The live batches {e(fn)} teaches this session. Each batch meets online and at the centre.</p></div>
+      <div class="sec-head p-sub" data-reveal><span class="kicker">2026 Session</span><h2>Batches</h2><p>The live batches {e(fn)} teaches in the 2026 session.</p></div>
       <div class="tbl-wrap" data-reveal><table class="tbl p-tbl"><thead><tr><th scope="col">Class</th><th scope="col">Shift</th><th scope="col">Version</th><th scope="col">Subjects</th></tr></thead><tbody>{rows or '<tr><td colspan="4">Batch list will be published with the 2027 routine.</td></tr>'}</tbody></table></div>
     </div>
     <aside class="p-side">
