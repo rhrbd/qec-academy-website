@@ -656,7 +656,8 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 .p-chips .chip-amber{background:var(--amber);color:var(--plum-900);border-color:var(--amber)}
 @media (max-width:760px){.p-hero-in{grid-template-columns:1fr;text-align:center}.p-hero-in .gap-row,.p-chips{justify-content:center}.p-photo{justify-self:center}}
 .p-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,48px);align-items:start}
-@media (max-width:960px){.p-grid{grid-template-columns:1fr}}
+.p-grid>*{min-width:0}
+@media (max-width:960px){.p-grid{grid-template-columns:minmax(0,1fr)}}
 .p-side{display:grid;gap:18px;position:sticky;top:96px}@media (max-width:960px){.p-side{position:static}}
 .p-sub{margin-top:clamp(34px,5vw,56px)}
 .stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
