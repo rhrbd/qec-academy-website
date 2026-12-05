@@ -12,7 +12,19 @@
 
   function fail(msg, code) { var e = new Error(msg); e.code = code || ""; return e; }
 
+  /* Personal admission link (?ref=<Member ID>): remembered on this device for 30 days and sent with the
+     form, so the salesperson who shared the link gets the lead. */
+  var REF = (function () {
+    try {
+      var q = new URLSearchParams(location.search).get("ref");
+      if (q && /^[0-9]{4,6}$/.test(q)) { localStorage.setItem("qecRef", JSON.stringify({ id: q, t: Date.now() })); return q; }
+      var s = JSON.parse(localStorage.getItem("qecRef") || "null");
+      return s && Date.now() - s.t < 30 * 864e5 ? s.id : "";
+    } catch (e) { return ""; }
+  })();
+
   function send(payload) {
+    if (REF && payload && !payload.ref) payload.ref = REF;
     /* text/plain body = a "simple" request: no CORS preflight; Apps Script answers with JSON */
     return fetch(ENDPOINT, { method: "POST", body: JSON.stringify(payload) })
       .then(function (r) { return r.json(); }, function () { throw fail("Could not send right now. Please call " + PHONE + " or try again."); })
