@@ -27,6 +27,7 @@
           <div class="field"><label for="f-class">Class <span class="req">*</span></label><select id="f-class" name="class" required><option value="">Choose a Class</option><option>Play</option><option>Nursery</option><option>KG</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option></select><div class="err">Choose a class.</div></div>
           <div class="field"><label for="d-request">I Would Like To</label><select id="d-request" name="request"><option value="Free class">Book a Free Class</option><option value="Admission">Apply for Admission</option></select></div>
           <div class="field"><label for="d-mode">How Would You Like to Join?</label><select id="d-mode" name="mode"><option value="online">Online (Live Class)</option><option value="offline">At the Centre</option></select></div>
+          <div class="field full" id="slot-field" hidden><label for="d-slot">Choose a Class Day</label><select id="d-slot" name="slot"><option value="">Call Me To Fix A Day</option></select></div>
         </div>
         <input type="hidden" name="course" value="">
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -35,7 +36,7 @@
       </form>
       <div class="form-done" id="free-done" role="status">
         <div class="big"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0f7a49" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h3>Request Received</h3><p class="muted">Thank you. Our admission team will call the number you gave within one working day.</p>
+        <h3>Request Received</h3><p id="free-when" style="font-weight:600"></p><p class="muted">Thank you. Our admission team will call the number you gave within one working day.</p>
         <button class="btn btn-ghost btn-sm" type="button" data-reset-form="free-form">Book Another</button>
       </div>
     </div>

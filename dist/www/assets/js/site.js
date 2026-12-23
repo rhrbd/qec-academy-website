@@ -156,8 +156,14 @@
         '<span class="series">' + esc(b.series) + '</span><span class="title">' + esc(b.title) + '</span><span class="cls">' + esc(b.cls) + "</span>" +
         '<img src="assets/img/mark.png" alt=""></div><div class="book-body"><h3>' + esc(b.series + " " + b.title) + '<span class="ph-dot" title="Sample title"></span></h3>' +
         "<p>" + esc(b.cls) + ". Chapter practice, solved examples and test papers.</p>" +
-        '<div class="book-foot"><span class="price">' + esc(b.price) + '</span><a class="btn btn-ghost btn-sm" href="contact.html?topic=book">Order Now</a></div></div></article>';
+        '<div class="book-foot"><span class="price">' + esc(b.price) + '</span><a class="btn btn-ghost btn-sm" href="#order" data-book="' + esc(b.title + ", " + b.cls) + '" data-cls="' + esc(b.cls) + '">Request</a></div></div></article>';
     }).join("");
+    bookGrid.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-book]"), i = document.getElementById("b-books"), c = document.getElementById("b-class"); if (!a || !i) return;
+      e.preventDefault(); var form = document.getElementById("book-form"), done = document.getElementById("book-done"); if (form.hidden) { form.hidden = false; done.classList.remove("show"); }
+      i.value = a.getAttribute("data-book"); if (/^Class \d$/.test(a.getAttribute("data-cls"))) c.value = a.getAttribute("data-cls");
+      document.getElementById("order").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); setTimeout(function () { document.getElementById("b-name").focus({ preventScroll: true }); }, 500);
+    });
   }
 
   /* ---------- card tilt + light (pointer only) ---------- */
