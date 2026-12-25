@@ -156,7 +156,8 @@ def staff_card(p):
     link_open, link_close = ("<div class=\"tcard tcard-staff k-staff\">", "</div>")
     if p["group"] == "faculty":
         link_open, link_close = (f'<a class="tcard tcard-staff k-{p["key"]}" href="teacher-{p["slug"]}.html">', "</a>")
-    return ('<div class="org-p">' + link_open + avatar(p) + f'<span class="tcard-txt"><h4 class="tcard-name">{e(p["name"])}</h4>'
+    own = f' data-teacher="{e(p["name"])}"' if p.get("dept") == "admissions" else ""  # shows the person's own address once the portal knows it
+    return (f'<div class="org-p" data-person="{e(p["name"])}"{own}>' + link_open + avatar(p) + f'<span class="tcard-txt"><h4 class="tcard-name">{e(p["name"])}</h4>'
             f'<span class="tcard-role">{e(p.get("title") or headline(p))}</span>{also}</span>' + link_close + mail_link(p["addr"] if p["own_mail"] else "") + '</div>')
 
 
@@ -188,7 +189,7 @@ def organogram(data):
                     (f'<p class="org-write">Write to any teacher {mail_link(data["faculty_mail"] + "@" + data["domain"])}</p>' if data.get("faculty_mail") else ""))
         else:
             body = '<div class="org-people">' + "".join(staff_card(p) for p in members) + "</div>"
-        cols.append(f'<div class="org-dept d-{key}" data-reveal><div class="org-dh"><svg viewBox="0 0 24 24" aria-hidden="true">{DEPT_ICON[key]}</svg>'
+        cols.append(f'<div class="org-dept d-{key}" data-dept="{key}" data-reveal><div class="org-dh"><svg viewBox="0 0 24 24" aria-hidden="true">{DEPT_ICON[key]}</svg>'
                     f'<h3>{e(depts[key])}</h3></div>{body}</div>')
     return (f'<div class="org" aria-label="QEC Academy organisation chart"><div class="org-top" data-reveal>'
             f'<div class="org-dh"><svg viewBox="0 0 24 24" aria-hidden="true">{DEPT_ICON["leadership"]}</svg><h3>{e(depts["leadership"])}</h3></div>'
@@ -321,7 +322,7 @@ def profile_page(p, data):
         <p>Sit one live class free of charge. Our admission team will match your child to the right batch.</p>
         <a class="btn btn-plum btn-block" href="{apply_href}">Book a Free Class</a>
         <a class="btn btn-ghost btn-block" href="https://wa.me/8801841233235" rel="noopener" target="_blank">Ask on WhatsApp</a>
-        <p class="p-mail">Write to {e(fn)}<br>{mail_link(p['addr'], who='' if p['own_mail'] else p['name'])}</p>
+        <p class="p-mail"{'' if p['own_mail'] else ' data-teacher="' + e(p['name']) + '"'}>Write to {e(fn)}<br>{mail_link(p['addr'], who='' if p['own_mail'] else p['name'])}</p>
       </div>
     </aside>
   </div>

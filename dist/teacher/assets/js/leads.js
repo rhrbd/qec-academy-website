@@ -110,4 +110,34 @@
     }
     draw();
   });
+
+  /* People of QEC (People & Access in the Admin Portal): a verified teacher or salesperson is shown with the own QEC address,
+     a new person of the office appears in the organogram, and somebody who left disappears. Without an answer the page stays as it is. */
+  function teacherMail() {
+    var boxes = [].slice.call(document.querySelectorAll("[data-teacher]")), people = [].slice.call(document.querySelectorAll("[data-person]"));
+    if (!(boxes.length || people.length) || !window.fetch) return;
+    var skip = /^(md|mohammad|mohammed|muhammad|mst|mosammat|sk|sheikh|dr|mr|mrs|ms|miss|engr)$/, okA = /^[a-z][a-z.-]*@[a-z0-9.-]+$/;
+    var key = function (n) { var w = n.toLowerCase().split(/[^a-z]+/).filter(Boolean), r = w.filter(function (x) { return !skip.test(x); }); return (r.length ? r : w).slice(0, 5).join("."); };
+    var put = function (link, a) {
+      link.href = "mailto:" + a; link.textContent = ""; var p = a.split("@");
+      link.appendChild(document.createTextNode(p[0] + "@")); link.appendChild(document.createElement("wbr")); link.appendChild(document.createTextNode(p[1]));
+    };
+    var el = function (t, c, x) { var d = document.createElement(t); d.className = c; if (x) d.textContent = x; return d; };
+    fetch(CORE + "teachers").then(function (r) { return r.json(); }).then(function (j) {
+      boxes.forEach(function (box) {
+        var link = box.querySelector('a[href^="mailto:"]'), k = key(box.getAttribute("data-teacher")), m = (j.items || []).filter(function (x) { return x.n === k; });
+        if (link && m.length === 1 && okA.test(m[0].a)) put(link, m[0].a);
+      });
+      var there = people.map(function (p) { return key(p.getAttribute("data-person")); });
+      people.forEach(function (p, i) { if ((j.off || []).indexOf(there[i]) >= 0) p.hidden = true; });
+      (j.add || []).forEach(function (x) {
+        var dep = document.querySelector('[data-dept="' + String(x.d).replace(/[^a-z-]/g, "") + '"] .org-people'), w = String(x.name || "").split(/\s+/).filter(function (z) { return z && !skip.test(z.toLowerCase().replace(/\W/g, "")); });
+        if (!dep || there.indexOf(x.n) >= 0 || !w.length || !okA.test(x.a)) return;
+        there.push(x.n); var c = el("div", "org-p"), t = el("div", "tcard tcard-staff k-staff"), av = el("span", "tav k-staff"), b = el("span", "tcard-txt"), a = el("a", "tmail"), like = dep.querySelector('a[href^="mailto:"]');
+        av.setAttribute("aria-hidden", "true"); av.appendChild(el("i", "", (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase()));
+        b.appendChild(el("h4", "tcard-name", x.name)); b.appendChild(el("span", "tcard-role", x.t)); t.appendChild(av); t.appendChild(b); if (like) a.className = like.className; put(a, x.a); c.appendChild(t); c.appendChild(a); dep.appendChild(c);
+      });
+    }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", teacherMail); else teacherMail();
 })();
