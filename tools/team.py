@@ -2,8 +2,10 @@
 Teacher & staff pages for the public site, generated from _src/data/team.json.
 
 team.json is the single source of truth for every teacher/staff block on qecacademy.com.
-It holds PUBLIC fields only (name, title, subjects, classes taught). Never add phone
-numbers, e-mails, IDs or PINs here: everything in this file is published.
+It holds PUBLIC fields only (name, title, subjects, classes taught, office address). Never add phone
+numbers, private e-mails, Staff IDs or PINs here: everything in this file is published.
+"mail" is the part before @ of a QEC office address ("ceo"); "domain" gives the rest, so a new domain
+is one change. Teachers without a "mail" of their own are reached through "faculty_mail".
 
 Outputs (all in the www app):
   teachers.html                 Faculty directory with filters + organogram
@@ -18,6 +20,7 @@ import html
 import json
 import pathlib
 import re
+from urllib.parse import quote
 
 SUBJECT_ORDER = ["Bangla", "English", "Math", "Science", "Social Science", "ICT"]
 SUBJECT_LABEL = {"Math": "Mathematics"}
@@ -36,6 +39,7 @@ ICON = {
 }
 DEPT_ICON = {
     "leadership": '<path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/>',
+    "operations": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
     "academics": '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
     "student-success": '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
     "admissions": '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
@@ -58,6 +62,11 @@ def load(src):
         for banned in ("phone", "email", "pin", "whatsapp", "id"):
             if banned in p:
                 raise SystemExit(f"ERROR: team.json must not contain private field '{banned}' ({p['name']})")
+        m = p.get("mail") or (data.get("faculty_mail") if p["group"] == "faculty" else "")
+        if m and not re.fullmatch(r"[a-z][a-z.-]{1,29}", m):  # office names only: a number would be a Staff ID
+            raise SystemExit(f"ERROR: team.json: '{m}' is not a public office address ({p['name']})")
+        p["own_mail"] = bool(p.get("mail"))
+        p["addr"] = f"{m}@{data['domain']}" if m else ""
         p.setdefault("subjects", [])
         p.setdefault("batches", [])
         p["subjects"] = sorted(set(p["subjects"]) | {s for b in p["batches"] for s in b["subjects"]},
@@ -132,13 +141,23 @@ def card(p, level="h3"):
             f'<span class="tcard-go">View Profile <span class="ar" aria-hidden="true">›</span></span></a>')
 
 
+def mail_link(addr, cls="tmail", who=""):
+    """An office address as a link. Written as character codes, so simple address collectors do not find it."""
+    if not addr:
+        return ""
+    code = lambda s: "".join(f"&#{ord(c)};" for c in s)
+    subject = "?subject=" + quote(f"For {who}") if who else ""
+    name, dom = addr.split("@")
+    return f'<a class="{cls}" href="{code("mailto:" + addr)}{e(subject)}">{code(name + "@")}<wbr>{code(dom)}</a>'
+
+
 def staff_card(p):
     also = f'<span class="tcard-meta">{e(p["also"])}</span>' if p.get("also") else ""
     link_open, link_close = ("<div class=\"tcard tcard-staff k-staff\">", "</div>")
     if p["group"] == "faculty":
         link_open, link_close = (f'<a class="tcard tcard-staff k-{p["key"]}" href="teacher-{p["slug"]}.html">', "</a>")
-    return (link_open + avatar(p) + f'<span class="tcard-txt"><h4 class="tcard-name">{e(p["name"])}</h4>'
-            f'<span class="tcard-role">{e(p.get("title") or headline(p))}</span>{also}</span>' + link_close)
+    return ('<div class="org-p">' + link_open + avatar(p) + f'<span class="tcard-txt"><h4 class="tcard-name">{e(p["name"])}</h4>'
+            f'<span class="tcard-role">{e(p.get("title") or headline(p))}</span>{also}</span>' + link_close + mail_link(p["addr"] if p["own_mail"] else "") + '</div>')
 
 
 def organogram(data):
@@ -150,10 +169,10 @@ def organogram(data):
             by["academics"].append(p)
         if p.get("dept") and p.get("dept") != "academics":
             by[p["dept"]].append(p)
-    lead = by.get("leadership", [])
+    lead = sorted(by.get("leadership", []), key=lambda p: p.get("rank", 99))
     lead_html = "".join(staff_card(p) for p in lead) or '<div class="tcard tcard-staff k-staff"><h4 class="tcard-name">QEC Management</h4></div>'
     cols = []
-    for key in ("academics", "student-success", "admissions", "technology"):
+    for key in ("operations", "academics", "student-success", "admissions", "technology"):
         members = by.get(key, [])
         if not members:
             continue
@@ -165,10 +184,11 @@ def organogram(data):
             body = (f'<p class="org-count"><b>{len(members)}</b> teachers</p><ul class="org-subjects">' +
                     "".join(f'<li><span class="dot k-{SUBJECT_KEY.get(s, "ma")}"></span>{e(subj(s))}<b>{n}</b></li>'
                             for s, n in sorted(counts.items(), key=lambda kv: SUBJECT_ORDER.index(kv[0]) if kv[0] in SUBJECT_ORDER else 99)) +
-                    '</ul><a class="org-link" href="teachers.html">Meet the Faculty <span class="ar" aria-hidden="true">›</span></a>')
+                    '</ul><a class="org-link" href="teachers.html">Meet the Faculty <span class="ar" aria-hidden="true">›</span></a>' +
+                    (f'<p class="org-write">Write to any teacher {mail_link(data["faculty_mail"] + "@" + data["domain"])}</p>' if data.get("faculty_mail") else ""))
         else:
             body = '<div class="org-people">' + "".join(staff_card(p) for p in members) + "</div>"
-        cols.append(f'<div class="org-dept" data-reveal><div class="org-dh"><svg viewBox="0 0 24 24" aria-hidden="true">{DEPT_ICON[key]}</svg>'
+        cols.append(f'<div class="org-dept d-{key}" data-reveal><div class="org-dh"><svg viewBox="0 0 24 24" aria-hidden="true">{DEPT_ICON[key]}</svg>'
                     f'<h3>{e(depts[key])}</h3></div>{body}</div>')
     return (f'<div class="org" aria-label="QEC Academy organisation chart"><div class="org-top" data-reveal>'
             f'<div class="org-dh"><svg viewBox="0 0 24 24" aria-hidden="true">{DEPT_ICON["leadership"]}</svg><h3>{e(depts["leadership"])}</h3></div>'
@@ -301,6 +321,7 @@ def profile_page(p, data):
         <p>Sit one live class free of charge. Our admission team will match your child to the right batch.</p>
         <a class="btn btn-plum btn-block" href="{apply_href}">Book a Free Class</a>
         <a class="btn btn-ghost btn-block" href="https://wa.me/8801841233235" rel="noopener" target="_blank">Ask on WhatsApp</a>
+        <p class="p-mail">Write to {e(fn)}<br>{mail_link(p['addr'], who='' if p['own_mail'] else p['name'])}</p>
       </div>
     </aside>
   </div>

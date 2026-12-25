@@ -1,10 +1,14 @@
 {
- "updated": "2026-12-01",
- "source": "[CORE] Master Database 2026: Teachers and Raw_Teachers tabs; CRM Team tab. Public fields only (no phone, e-mail, ID or PIN).",
+ "updated": "2026-12-25",
+ "source": "[CORE] Master Database 2026: Teachers and Raw_Teachers tabs; CRM Team tab. Public fields only: the only address allowed is a QEC office address (@qecacademy.com), never a phone number, private e-mail, Staff ID or PIN.",
  "departments": [
   {
    "key": "leadership",
    "name": "Leadership"
+  },
+  {
+   "key": "operations",
+   "name": "Operations"
   },
   {
    "key": "academics",
@@ -185,8 +189,9 @@
      ]
     }
    ],
-   "title": "Technology & Automation Officer",
-   "dept": "technology"
+   "title": "IT and Automation Officer",
+   "dept": "technology",
+   "mail": "it"
   },
   {
    "name": "Tasnim Tabassum",
@@ -276,7 +281,10 @@
       "English"
      ]
     }
-   ]
+   ],
+   "title": "Operations Executive",
+   "dept": "operations",
+   "mail": "operations"
   },
   {
    "name": "Joyeeta Barua",
@@ -425,7 +433,11 @@
       "English"
      ]
     }
-   ]
+   ],
+   "title": "Chief Operating Officer",
+   "dept": "leadership",
+   "mail": "coo",
+   "rank": 2
   },
   {
    "name": "Sabera Hossain Lia",
@@ -515,7 +527,9 @@
     }
    ],
    "title": "Chief Executive Officer",
-   "dept": "leadership"
+   "dept": "leadership",
+   "mail": "ceo",
+   "rank": 1
   },
   {
    "name": "Fatema Jannat",
@@ -523,7 +537,8 @@
    "group": "staff",
    "title": "Student Success Executive",
    "also": "Exam Controller",
-   "dept": "student-success"
+   "dept": "student-success",
+   "mail": "students"
   },
   {
    "name": "Masuda Rashid",
@@ -531,7 +546,8 @@
    "group": "staff",
    "title": "Admission Executive",
    "also": "Class 6 Admissions",
-   "dept": "admissions"
+   "dept": "admissions",
+   "mail": "admissions"
   },
   {
    "name": "Shahriar Hasan Ivan",
@@ -539,7 +555,8 @@
    "group": "staff",
    "title": "Admission Executive",
    "also": "Class 5 and Class 9 Admissions",
-   "dept": "admissions"
+   "dept": "admissions",
+   "mail": "admissions"
   },
   {
    "name": "Shusmita Paul Puja",
@@ -547,7 +564,10 @@
    "group": "staff",
    "title": "Admission Executive",
    "also": "Play to Class 4 Admissions",
-   "dept": "admissions"
+   "dept": "admissions",
+   "mail": "admissions"
   }
- ]
+ ],
+ "domain": "qecacademy.com",
+ "faculty_mail": "teachers"
 }
