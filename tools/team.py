@@ -2,8 +2,9 @@
 Teacher & staff pages for the public site, generated from _src/data/team.json.
 
 team.json is the single source of truth for every teacher/staff block on qecacademy.com.
-It holds PUBLIC fields only (name, title, subjects, classes taught, office address). Never add phone
-numbers, private e-mails, Staff IDs or PINs here: everything in this file is published.
+It holds PUBLIC fields only (name, title, subjects, office address). Never add who teaches which batch,
+class, version or shift, phone numbers, private e-mails, Staff IDs or PINs: everything here is published,
+so load() stops the build when one of them is there.
 "mail" is the part before @ of a QEC office address ("ceo"); "domain" gives the rest, so a new domain
 is one change. Teachers without a "mail" of their own are reached through "faculty_mail".
 
@@ -25,9 +26,6 @@ from urllib.parse import quote
 SUBJECT_ORDER = ["Bangla", "English", "Math", "Science", "Social Science", "ICT"]
 SUBJECT_LABEL = {"Math": "Mathematics"}
 SUBJECT_KEY = {"Bangla": "bn", "English": "en", "Math": "ma", "Science": "sc", "Social Science": "ss", "ICT": "ict"}
-CLASS_ORDER = ["Class 4", "Class 5", "Class 6"]
-CLASS_TRACK = {"Class 4": "Pre-Cadet", "Class 5": "Pre-Cadet", "Class 6": "Cadet College Admission"}
-VERSION = {"BV": "Bangla Version", "EV": "English Version"}
 
 ICON = {
     "bn": '<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8h5M9 11h3"/>',
@@ -59,7 +57,7 @@ def load(src):
         if not re.fullmatch(r"[a-z0-9-]+", p["slug"]) or p["slug"] in seen:
             raise SystemExit(f"ERROR: team.json bad or duplicate slug {p['slug']}")
         seen.add(p["slug"])
-        for banned in ("phone", "email", "pin", "whatsapp", "id"):
+        for banned in ("phone", "email", "pin", "whatsapp", "id", "batches", "classes", "versions", "shifts", "employment"):
             if banned in p:
                 raise SystemExit(f"ERROR: team.json must not contain private field '{banned}' ({p['name']})")
         m = p.get("mail") or (data.get("faculty_mail") if p["group"] == "faculty" else "")
@@ -68,12 +66,9 @@ def load(src):
         p["own_mail"] = bool(p.get("mail"))
         p["addr"] = f"{m}@{data['domain']}" if m else ""
         p.setdefault("subjects", [])
-        p.setdefault("batches", [])
-        p["subjects"] = sorted(set(p["subjects"]) | {s for b in p["batches"] for s in b["subjects"]},
-                               key=lambda s: SUBJECT_ORDER.index(s) if s in SUBJECT_ORDER else 99)
-        p["classes"] = sorted({b["class"] for b in p["batches"]}, key=lambda c: CLASS_ORDER.index(c) if c in CLASS_ORDER else 99)
-        p["versions"] = sorted({b["version"] for b in p["batches"]})
-        p["shifts"] = sorted({b["shift"] for b in p["batches"]})
+        p["subjects"] = sorted(set(p["subjects"]), key=lambda s: SUBJECT_ORDER.index(s) if s in SUBJECT_ORDER else 99)
+        if p["group"] == "faculty" and not p["subjects"]:
+            raise SystemExit(f"ERROR: team.json: teacher without a subject ({p['name']})")
         p["key"] = SUBJECT_KEY.get(p["subjects"][0], "ma") if p["subjects"] else "staff"
     return data
 
@@ -104,15 +99,6 @@ def headline(p):
     return core + " Teacher"
 
 
-def class_span(p):
-    nums = [c.split()[-1] for c in p["classes"]]
-    if not nums:
-        return ""
-    if len(nums) == 1:
-        return "Class " + nums[0]
-    return "Class " + nums[0] + "–" + nums[-1] if len(nums) == 3 else "Class " + " & ".join(nums)
-
-
 def avatar(p, cls="tav"):
     return f'<span class="{cls} k-{p["key"]}" aria-hidden="true"><i>{e(initials(p["name"]))}</i></span>'
 
@@ -122,21 +108,13 @@ def subj_chips(subjects):
     return "".join(f'<span class="mini k-{SUBJECT_KEY.get(x, "ma")}">{e(subj(x))}</span>' for x in subjects)
 
 
-def chips(items, kind="chip"):
-    return "".join(f'<span class="{kind}">{e(x)}</span>' for x in items)
-
-
 def card(p, level="h3"):
-    combos = sorted({f'{b["class"]}/{b["version"]}/{s}' for b in p["batches"] for s in b["subjects"]})
-    data_attr = (f' data-batches="{e("|".join(combos))}" data-subjects="{e("|".join(p["subjects"]))}"'
-                 f' data-name="{e(p["name"].lower())}"')
+    data_attr = f' data-subjects="{e("|".join(p["subjects"]))}" data-name="{e(p["name"].lower())}"'
     badge = f'<span class="tcard-badge">{e(p["title"])}</span>' if p.get("title") else ""
     return (f'<a class="tcard k-{p["key"]}" href="teacher-{p["slug"]}.html"{data_attr} data-tilt>'
             f'<span class="tcard-glow" aria-hidden="true"></span>{avatar(p)}'
             f'<{level} class="tcard-name">{e(p["name"])}</{level}>'
             f'<span class="tcard-role">{e(headline(p))}</span>{badge}'
-            f'<span class="tcard-meta">{e(class_span(p))}'
-            f'{" · " + e(" & ".join(p["versions"])) if p["versions"] else ""}</span>'
             f'<span class="tcard-subs">{subj_chips(p["subjects"])}</span>'
             f'<span class="tcard-go">View Profile <span class="ar" aria-hidden="true">›</span></span></a>')
 
@@ -199,25 +177,19 @@ def organogram(data):
 
 def filter_bar(fac):
     subs = sorted({s for p in fac for s in p["subjects"]}, key=lambda s: SUBJECT_ORDER.index(s) if s in SUBJECT_ORDER else 99)
-    classes = sorted({c for p in fac for c in p["classes"]}, key=lambda c: CLASS_ORDER.index(c))
     btn = lambda f, v, label, on=False: f'<button class="fbtn" type="button" data-tf="{f}" data-v="{e(v)}" aria-pressed="{"true" if on else "false"}">{e(label)}</button>'
     return ('<div class="tfilter" data-reveal>'
             '<label class="tsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
             '<span class="sr">Search teachers by name</span><input type="search" id="t-q" placeholder="Search by Name" autocomplete="off"></label>'
             '<div class="frow" role="group" aria-label="Subject">' + btn("subject", "any", "All Subjects", True) +
-            "".join(btn("subject", s, subj(s)) for s in subs) + '</div>'
-            '<div class="frow" role="group" aria-label="Class and version">' + btn("class", "any", "All Classes", True) +
-            "".join(btn("class", c, c) for c in classes) + '<span class="fsep" aria-hidden="true"></span>' +
-            btn("version", "any", "Both Versions", True) + btn("version", "BV", "Bangla Version") + btn("version", "EV", "English Version") +
+            "".join(btn("subject", s, subj(s)) for s in subs) +
             '</div><p class="tcount" aria-live="polite"><b id="t-n">' + str(len(fac)) + '</b> teachers shown</p></div>')
 
 
 def teachers_page(data):
     fac = faculty(data)
     nsub = len({s for p in fac for s in p["subjects"]})
-    nbatch = len({(b["class"], b["shift"], b["version"]) for p in fac for b in p["batches"]})
-    ft = sum(1 for p in fac if p.get("employment") == "Full-Time")
-    meta = '<!--meta title="Our Teachers" desc="Meet the QEC Academy faculty: Bangla, English, Mathematics, Science, Social Science and ICT teachers for Class 4, 5 and 6, Bangla and English version." nav="teachers" -->'
+    meta = '<!--meta title="Our Teachers" desc="Meet the QEC Academy faculty: Bangla, English, Mathematics, Science, Social Science and ICT teachers." nav="teachers" -->'
     body = f"""
 <section class="page-hero t-hero">
   <span class="aurora a1" aria-hidden="true"></span><span class="aurora a2" aria-hidden="true"></span>
@@ -225,12 +197,10 @@ def teachers_page(data):
     <p class="crumbs"><a href="index.html">Home</a> / Our Teachers</p>
     <h1>The Teachers Behind Every Class</h1>
     <p class="bn-sub" lang="bn">যাঁদের হাতে গড়ে ওঠে ভিত্তি</p>
-    <p class="lead">Every QEC batch is taught by subject specialists who know the Cadet College Admission pattern. Find your child's teacher by subject, class or version.</p>
+    <p class="lead">Every QEC class is taught by subject specialists who know the Cadet College Admission pattern. Find a teacher by subject or name.</p>
     <div class="t-stats">
       <div><b data-count="{len(fac)}">{len(fac)}</b><span>Teachers</span></div>
-      <div><b data-count="{ft}">{ft}</b><span>Full-Time</span></div>
       <div><b data-count="{nsub}">{nsub}</b><span>Subjects</span></div>
-      <div><b data-count="{nbatch}">{nbatch}</b><span>Live Batches Covered</span></div>
     </div>
   </div>
   <div class="t-orbit" aria-hidden="true">{"".join(avatar(p, "tav orb") for p in fac[:8])}</div>
@@ -264,25 +234,16 @@ def profile_page(p, data):
     fac = faculty(data)
     fn = first_name(p["name"])
     subs = [subj(s) for s in p["subjects"]]
-    desc = f'{p["name"]} teaches {", ".join(subs)} at QEC Academy' + (f' ({class_span(p)}, {" and ".join(VERSION[v] for v in p["versions"])}).' if p["classes"] else ".")
+    desc = f'{p["name"]} teaches {", ".join(subs)} at QEC Academy.'
     meta = f'<!--meta title="{p["name"].replace('"', "")}" desc="{desc.replace('"', "")}" nav="teachers" -->'
-    rows = "".join(
-        f'<tr><th scope="row">{e(b["class"])}<small>{e(CLASS_TRACK.get(b["class"], ""))}</small></th>'
-        f'<td>{e(b["shift"])}</td><td><span class="vtag v-{b["version"].lower()}">{e(b["version"])}</span> {e(VERSION[b["version"]])}</td>'
-        f'<td>{subj_chips(b["subjects"])}</td></tr>'
-        for b in p["batches"])
-    timeline = "".join(
-        f'<li class="{"on" if c in p["classes"] else ""}"><b>{e(c)}</b><span>{e(CLASS_TRACK[c])}</span></li>' for c in CLASS_ORDER)
     peers = [q for q in fac if q["slug"] != p["slug"] and set(q["subjects"]) & set(p["subjects"])]
     peers.sort(key=lambda q: (-len(set(q["subjects"]) & set(p["subjects"])), q["name"]))
     peers_html = "".join(card(q) for q in peers[:4])
-    first_class = p["classes"][-1] if p["classes"] else ""
-    apply_href = "free-class.html" + (f"?class={first_class.replace(' ', '%20')}" if first_class else "")
+    apply_href = "free-class.html"
     title_chip = f'<span class="chip chip-amber">{e(p["title"])}</span>' if p.get("title") else ""
-    emp_chip = f'<span class="chip">{e(p.get("employment", ""))} Faculty</span>' if p.get("employment") else ""
     subject_tiles = "".join(
         f'<div class="stile k-{SUBJECT_KEY.get(s, "ma")}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICON.get(SUBJECT_KEY.get(s, "ma"))}</svg>'
-        f'<b>{e(subj(s))}</b><span>{sum(1 for b in p["batches"] if s in b["subjects"])} batch{"es" if sum(1 for b in p["batches"] if s in b["subjects"]) != 1 else ""}</span></div>'
+        f'<b>{e(subj(s))}</b></div>'
         for s in p["subjects"])
     ld = json.dumps({"@context": "https://schema.org", "@type": "Person", "name": p["name"],
                      "jobTitle": p.get("title") or headline(p), "knowsAbout": subs,
@@ -298,7 +259,7 @@ def profile_page(p, data):
       <p class="crumbs"><a href="index.html">Home</a> / <a href="teachers.html">Our Teachers</a> / {e(p['name'])}</p>
       <h1>{e(p['name'])}</h1>
       <p class="p-role">{e(headline(p))}</p>
-      <div class="chips p-chips">{title_chip}{emp_chip}{chips([class_span(p)] if p['classes'] else [])}{chips(VERSION[v] for v in p['versions'])}</div>
+      {f'<div class="chips p-chips">{title_chip}</div>' if title_chip else ''}
       <div class="gap-row"><a class="btn btn-amber" href="{apply_href}">Book a Free Class <span class="ar" aria-hidden="true">›</span></a><a class="btn btn-glass" href="teachers.html">All Teachers</a></div>
     </div>
   </div>
@@ -308,15 +269,8 @@ def profile_page(p, data):
     <div>
       <div class="sec-head" data-reveal><span class="kicker">Subjects</span><h2>What {e(fn)} Teaches</h2></div>
       <div class="stiles" data-stagger>{subject_tiles}</div>
-      <div class="sec-head p-sub" data-reveal><span class="kicker">2026 Session</span><h2>Batches</h2><p>The live batches {e(fn)} teaches in the 2026 session.</p></div>
-      <div class="tbl-wrap" data-reveal><table class="tbl p-tbl"><thead><tr><th scope="col">Class</th><th scope="col">Shift</th><th scope="col">Version</th><th scope="col">Subjects</th></tr></thead><tbody>{rows or '<tr><td colspan="4">Batch list will be published with the 2027 routine.</td></tr>'}</tbody></table></div>
     </div>
     <aside class="p-side">
-      <div class="panel" data-reveal>
-        <h3>On the QEC Path</h3>
-        <ol class="p-path">{timeline}</ol>
-        <p class="muted mb-0">Highlighted classes are the ones {e(fn)} teaches.</p>
-      </div>
       <div class="panel p-cta" data-reveal>
         <h3>Learn With {e(fn)}</h3>
         <p>Sit one live class free of charge. Our admission team will match your child to the right batch.</p>
@@ -354,7 +308,7 @@ def home_band(data):
 def about_block(data):
     fac = faculty(data)
     return (f'<div class="sec-head" data-reveal><span class="kicker">Our Faculty</span><h2>Our Teacher Panel</h2>'
-            f'<p>{len(fac)} teachers, each a specialist in their subjects. Open a profile to see the classes and batches they teach.</p></div>'
+            f'<p>{len(fac)} teachers, each a specialist in their subjects. Open a profile to see the subjects they teach.</p></div>'
             f'<div class="tgrid" data-stagger>{"".join(card(p) for p in fac)}</div>'
             f'<div class="sec-head p-sub" data-reveal id="team"><span class="kicker">How QEC Is Organised</span><h2>Our Team</h2></div>{organogram(data)}')
 

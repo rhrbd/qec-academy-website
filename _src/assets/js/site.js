@@ -351,21 +351,14 @@
   /* ---------- teachers directory: search + filters (teachers.html) ---------- */
   var tgrid = document.getElementById("tgrid");
   if (tgrid && document.querySelector("[data-tf]")) {
-    var tstate = { subject: "any", "class": "any", version: "any", q: "" };
+    var tstate = { subject: "any", q: "" };
     var tq = document.getElementById("t-q"), tn = document.getElementById("t-n"), tempty = document.getElementById("t-empty");
     var tcards = Array.prototype.slice.call(tgrid.querySelectorAll(".tcard"));
     var has = function (el, attr, v) { return v === "any" || (el.getAttribute(attr) || "").split("|").indexOf(v) !== -1; };
     var tapply = function () {
       var shown = 0, q = tstate.q.trim().toLowerCase();
       tcards.forEach(function (el) {
-        // class, version and subject must all match within ONE batch the teacher takes
-        var all = tstate.subject === "any" && tstate["class"] === "any" && tstate.version === "any";
-        var batchOk = all || (el.getAttribute("data-batches") || "").split("|").some(function (b) {
-          var x = b.split("/");
-          return x.length === 3 && (tstate["class"] === "any" || x[0] === tstate["class"]) && (tstate.version === "any" || x[1] === tstate.version) && (tstate.subject === "any" || x[2] === tstate.subject);
-        });
-        if (!batchOk && tstate["class"] === "any" && tstate.version === "any") batchOk = has(el, "data-subjects", tstate.subject);
-        var ok = batchOk && (!q || (el.getAttribute("data-name") || "").indexOf(q) !== -1);
+        var ok = has(el, "data-subjects", tstate.subject) && (!q || (el.getAttribute("data-name") || "").indexOf(q) !== -1);
         el.hidden = !ok; if (ok) shown++;
       });
       if (tn) tn.textContent = shown;
@@ -375,7 +368,7 @@
     document.querySelectorAll("[data-tf]").forEach(function (b) { b.addEventListener("click", function () { tstate[b.getAttribute("data-tf")] = b.getAttribute("data-v"); tapply(); }); });
     if (tq) tq.addEventListener("input", function () { tstate.q = tq.value; tapply(); });
     var tclr = document.getElementById("t-clear");
-    if (tclr) tclr.addEventListener("click", function () { tstate = { subject: "any", "class": "any", version: "any", q: "" }; if (tq) tq.value = ""; tapply(); });
+    if (tclr) tclr.addEventListener("click", function () { tstate = { subject: "any", q: "" }; if (tq) tq.value = ""; tapply(); });
     var sp = QEC.param("subject"); if (sp) { tstate.subject = sp; tapply(); }
   }
 
