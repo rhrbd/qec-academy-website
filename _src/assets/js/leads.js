@@ -8,7 +8,7 @@
    ===================================================================== */
 (function () {
   "use strict";
-  var CRM = "https://script.google.com/macros/s/AKfycbyiU8s2-_CFezMKQaLtOLmHBuq9DOD8vQejOp1P-yAnkgAWZGuMnGjgyfxEI7VyxLEGsQ/exec";
+  var CRM = "https://crm.qecacademy.com/exec";
   var PHONE = "01841233235";
   var host = location.hostname.replace(/^www\./, "");
   /* follows the domain the site is opened on, so a new main domain needs no change here */
