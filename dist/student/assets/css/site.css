@@ -725,3 +725,6 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 .p-cta .p-mail{font-size:14.5px;color:var(--mut);text-align:center}
 @media (min-width:760px){.org-top{width:min(100%,680px)}.org-top .org-people{grid-template-columns:1fr 1fr}}
 @media (min-width:1024px){.org-row{grid-template-columns:repeat(4,minmax(0,1fr))}.org-dept{grid-row:span 2}.d-operations,.d-technology{grid-row:auto;grid-column:1}.d-technology::before{display:none}}
+
+/* careers.html */
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;align-items:stretch}.job{display:flex;flex-direction:column;gap:12px;padding:clamp(20px,3vw,30px)}.job h3{font-size:24px;margin:0;overflow-wrap:anywhere}.job h4{margin:4px 0 0;font-size:16px}.job .ticks{margin:0}.job-about{white-space:pre-line;margin:0;overflow-wrap:anywhere}.job-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px}.job .chip{overflow-wrap:anywhere}.field input[type=file]{padding:9px 12px}.jobs>p{margin:0}

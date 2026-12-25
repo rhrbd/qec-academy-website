@@ -111,6 +111,36 @@
     draw();
   });
 
+  /* careers.html: the open positions come from the Admin Portal (Recruitment > Positions & Requirements) */
+  function make(t, c, x) { var d = document.createElement(t); if (c) d.className = c; if (x) d.textContent = x; return d; }
+  function longDay(d) { return dayText(d) + " " + d.slice(0, 4); }
+  function careers() {
+    var box = document.getElementById("job-list"), sec = document.getElementById("apply"), pick = document.getElementById("j-post"); if (!box || !window.fetch) return;
+    fetch(CORE + "jobs").then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) throw fail("x"); box.textContent = ""; var L = j.items || [], mail = /^[a-z.-]+@[a-z0-9.-]+$/.test(j.mail) ? j.mail : "recruit@qecacademy.com";
+      if (!L.length) { var n = make("div", "panel job-none"); n.appendChild(make("h3", "", "No Position Is Open Right Now")); n.appendChild(make("p", "muted mb-0", "New positions are shown on this page. Please look again later.")); box.appendChild(n); return; }
+      L.forEach(function (p) {
+        var c = make("article", "panel job"), chips = make("div", "chips"), go = make("div", "job-go"), form = make("a", "btn btn-amber", "Apply With the Form"), em = make("a", "btn btn-ghost", "Apply by E-mail"), o = make("option", "", p.t);
+        c.appendChild(make("h3", "", p.t)); [p.kind, p.place, p.seats ? p.seats + (p.seats === 1 ? " Position" : " Positions") : "", p.pay].forEach(function (x) { if (x) chips.appendChild(make("span", "chip", x)); }); if (p.until) chips.appendChild(make("span", "chip chip-amber", "Apply Before the End of " + longDay(p.until))); if (chips.firstChild) c.appendChild(chips);
+        if (p.about) c.appendChild(make("p", "job-about", p.about));
+        if (p.needs.length) { c.appendChild(make("h4", "", "What You Need")); var u = make("ul", "ticks"); p.needs.forEach(function (x) { u.appendChild(make("li", "", x.t + (x.must ? "" : " (helpful)"))); }); c.appendChild(u); }
+        o.value = p.id; pick.appendChild(o); form.href = "#apply"; form.addEventListener("click", function () { pick.value = p.id; pick.dispatchEvent(new Event("change", { bubbles: true })); });
+        em.href = "mailto:" + mail + "?subject=" + encodeURIComponent("Application: " + p.t) + "&body=" + encodeURIComponent("Position: " + p.t + "\nFull name: \nMobile number: \nStudy: \nYears of experience: \n\nI have attached my CV (PDF or Word).");
+        go.appendChild(form); go.appendChild(em); c.appendChild(go); box.appendChild(c);
+      });
+      if (L.length === 1) pick.value = L[0].id; var m = document.getElementById("job-mail"); m.href = "mailto:" + mail; m.textContent = mail; sec.hidden = false; if (location.hash === "#apply") sec.scrollIntoView();
+    }).catch(function () { box.textContent = ""; box.appendChild(make("p", "", "The open positions could not be loaded. Please open this page again, or call " + PHONE + ".")); });
+  }
+  window.QEC_FORMS.job = function (d) {
+    var f = d.cv, w = document.getElementById("job-wait");
+    if (!f || !f.size || !/\.(pdf|docx?)$/i.test(f.name)) throw fail("Attach your CV as a PDF or a Word file.", "cv"); if (f.size > 5e6) throw fail("The CV can have at most 5 MB.", "cv");
+    if (w) w.textContent = "Sending your CV. Please keep this page open.";
+    return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1] || ""); }; r.onerror = function () { no(fail("This file could not be read. Choose it again.", "cv")); }; r.readAsDataURL(f); }).then(function (cv) {
+      var p = { post: d.post, name: d.name, phone: d.phone, email: d.email, study: d.study, years: d.years || "", area: d.area || "", work: d.work || "", message: d.message || "", cvname: f.name, website: d.website || "" }; p.rid = rid([p, f.size, f.lastModified]); p.cv = cv;
+      return call(CORE + "apply", p, 180000).then(function (r) { if (r.j && r.j.ok) return r.j; throw fail((r.j && r.j.error) || "Could not send. Please try again.", (r.j && r.j.field) || ""); }, function () { throw fail("Could not send right now. Please try again, or send your CV to recruit@qecacademy.com."); });
+    }).then(function (r) { if (w) w.textContent = ""; return r; }, function (e) { if (w) w.textContent = ""; throw e; });
+  };
+
   /* People of QEC (People & Access in the Admin Portal): a verified teacher or salesperson is shown with the own QEC address,
      a new person of the office appears in the organogram, and somebody who left disappears. Without an answer the page stays as it is. */
   function teacherMail() {
@@ -139,5 +169,5 @@
       });
     }).catch(function () {});
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", teacherMail); else teacherMail();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { teacherMail(); careers(); }); else { teacherMail(); careers(); }
 })();
