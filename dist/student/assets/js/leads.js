@@ -15,6 +15,23 @@
   var CORE = window.QEC_CORE || "https://student." + (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) && !/github\.io$|^[\d.]+$/.test(host) ? host : "qecacademy.com") + "/api/web/";
   window.QEC_FORMS = window.QEC_FORMS || {};
 
+  /* Public details (phone, e-mail, address, lines): IT changes them in the portal, Control Panel > Public Details.
+     The page is right without this call too; it only brings a newer value. */
+  document.addEventListener("DOMContentLoaded", function () {
+    var L = document.querySelectorAll("[data-org]"); if (!L.length || !window.fetch) return;
+    fetch(CORE + "org").then(function (r) { return r.json(); }).then(function (j) {
+      var o = j && j.ok && j.org; if (!o) return;
+      var tel = function (n) { var a = document.createElement("a"); a.className = "nb"; a.href = "tel:" + (n[0] === "+" ? "" : "+88") + n.replace(/[^\d+]/g, ""); a.textContent = n; return a; };
+      Array.prototype.forEach.call(L, function (e) {
+        var k = e.getAttribute("data-org"), v = o[k]; if (!v || !v.length) return;
+        if (k === "adm") { e.textContent = ""; v.forEach(function (n) { e.appendChild(tel(n)); e.appendChild(document.createTextNode(" ")); }); }
+        else if (k === "help") { e.textContent = ""; e.appendChild(tel(v)); }
+        else if (k === "email") { var a = document.createElement("a"); a.className = "nb"; a.href = "mailto:" + v; a.textContent = v; e.textContent = ""; e.appendChild(a); }
+        else if (e.textContent !== v) e.textContent = v;
+      });
+    }).catch(function () {});
+  });
+
   function fail(msg, code) { var e = new Error(msg); e.code = code || ""; return e; }
 
   /* Personal admission link (?ref=<Member ID>): remembered on this device for 30 days and sent with the

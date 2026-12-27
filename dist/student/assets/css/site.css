@@ -728,3 +728,12 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 
 /* careers.html */
 .jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;align-items:stretch}.job{display:flex;flex-direction:column;gap:12px;padding:clamp(20px,3vw,30px)}.job h3{font-size:24px;margin:0;overflow-wrap:anywhere}.job h4{margin:4px 0 0;font-size:16px}.job .ticks{margin:0}.job-about{white-space:pre-line;margin:0;overflow-wrap:anywhere}.job-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px}.job .chip{overflow-wrap:anywhere}.field input[type=file]{padding:9px 12px}.jobs>p{margin:0}
+
+/* public details of QEC: a phone number, an e-mail and a short line are never broken */
+.nb{white-space:nowrap}.contact-list a.nb{word-break:normal}
+.footer-bn{margin-top:10px;font-size:15px;line-height:1.7}
+.footer-org{padding-top:20px;margin-top:6px;border-top:1px solid rgba(255,255,255,.14);display:grid;gap:8px;font-size:14.5px}
+.footer .footer-org p{margin:0;max-width:none}.footer-org b{display:inline-block;min-width:88px}.footer-org [data-org=adm]{display:inline-flex;flex-wrap:wrap;gap:4px 18px}
+.tels{display:grid;grid-template-columns:repeat(2,max-content);gap:8px 32px;font-weight:700}
+@media(max-width:560px){.footer-org b{display:block}}
+.hero-one{color:#ffd27a;font-size:clamp(16px,4.4vw,22px);font-weight:700;line-height:1.5;margin:10px 0 6px;text-wrap:balance}
