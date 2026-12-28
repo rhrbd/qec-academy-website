@@ -627,7 +627,7 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 .tsearch input{border:0;background:transparent;font:500 16px var(--f-body);padding:11px 0;width:100%;outline:none;color:var(--ink)}
 .tcount{margin:0;font-size:14px;color:var(--mut)}.tcount b{color:var(--plum)}
 .tempty{text-align:center;padding:40px 0;color:var(--mut)}
-.tcard[hidden]{display:none}
+.tcard[hidden],.btn[hidden],.field[hidden]{display:none}
 @media (max-width:700px){.tfilter{position:static}.fsep{display:none}}
 /* page hero for teachers */
 .t-hero{padding-bottom:clamp(56px,7vw,96px)}
