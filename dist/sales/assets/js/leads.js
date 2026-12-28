@@ -102,7 +102,7 @@
     var f = document.getElementById("free-form"), box = document.getElementById("slot-field"); if (!f || !box) return;
     var s = f.querySelector('[name="slot"]'), c = f.querySelector('[name="class"]').value, m = f.querySelector('[name="mode"]').value, adm = f.querySelector('[name="request"]').value === "Admission", keep = s.value;
     var L = adm ? [] : OPEN.filter(function (x) { return x.c === c && (m === "offline") === (x.m === "Offline"); });
-    s.innerHTML = '<option value="">Call Me To Fix A Day</option>'; L.forEach(function (x) { var o = document.createElement("option"); o.value = x.id; o.textContent = dayText(x.d) + ", " + t12(x.s) + " to " + t12(x.e) + (x.v ? " (" + x.v + ")" : ""); s.appendChild(o); });
+    s.innerHTML = '<option value="">Call Me to Fix a Day</option>'; L.forEach(function (x) { var o = document.createElement("option"); o.value = x.id; o.textContent = dayText(x.d) + ", " + t12(x.s) + " to " + t12(x.e) + (x.v ? " (" + x.v + ")" : ""); s.appendChild(o); });
     s.value = L.some(function (x) { return String(x.id) === keep; }) ? keep : ""; box.hidden = !L.length;
   }
   function slots() {

@@ -58,12 +58,12 @@
   }
   function card(c, opts) {
     opts = opts || {};
-    var num = c.cls === "4-6" ? "4–6" : c.cls;
+    var num = c.big || (c.cls === "4-6" ? "4–6" : c.cls);
     var hot = c.badge === "Most Popular" || c.badge === "Free" || c.badge === "New";
     return '<article class="ccard' + (c.badge === "Most Popular" ? " featured" : "") + '" data-tilt>' +
       '<a class="poster t-' + esc(c.theme) + '" href="course.html?id=' + esc(c.id) + '" aria-label="' + esc(c.title) + ' details">' +
         '<span class="badge' + (hot ? " hot" : "") + '">' + esc(c.badge) + "</span>" +
-        '<span><span class="trk">' + esc(c.track === "Skill Hub" ? "Skill Hub · Class 4–6" : (c.cls === "4-6" ? "Class 4–6" : "Class " + c.cls)) + '</span><br><span class="ttl">' + esc(c.short) + "</span></span>" +
+        '<span><span class="trk">' + esc(c.clsText ? c.clsText : c.track === "Skill Hub" ? "Skill Hub · Class 4–6" : (c.cls === "4-6" ? "Class 4–6" : "Class " + c.cls)) + '</span><br><span class="ttl">' + esc(c.short) + "</span></span>" +
         '<span class="num" aria-hidden="true">' + esc(num) + "</span></a>" +
       '<div class="cbody"><p class="tagline">' + esc(c.tagline) + "</p>" +
         '<div class="meta"><span>' + ICON.clock + esc(c.duration) + "</span><span>" + ICON.live + esc(c.perWeek) + "</span><span>" + ICON.pin + esc(modeText(c)) + "</span><span>" + ICON.cal + "Starts " + esc(c.start) + "</span></div>" +
@@ -103,7 +103,7 @@
       render();
     };
     document.querySelectorAll(".fbtn").forEach(function (b) { b.addEventListener("click", function () { state[b.getAttribute("data-f")] = b.getAttribute("data-v"); sync(); }); });
-    var qc = QEC.param("class"); if (["4", "5", "6", "9-10"].indexOf(qc) >= 0) state.cls = qc;
+    var qc = QEC.param("class"); if (["kids", "4", "5", "6", "9-10"].indexOf(qc) >= 0) state.cls = qc;
     var qp = QEC.param("program"); if (PROG[qp]) state.prog = qp;
     if (QEC.param("track") === "Cadet College") { state.cls = "6"; state.prog = "academic"; }
     sync();
@@ -123,13 +123,13 @@
       var body = sec("What Your Child Gets", '<ul class="ticks">' + c.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>") +
         sec("Subjects", '<div class="subj">' + c.subjects.map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</div>") +
         (c.outcomes.length ? sec("By the End of the Course", '<ul class="ticks">' + c.outcomes.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>") : "") +
-        sec("How Enrollment Works", '<ol class="steps" style="grid-template-columns:repeat(4,1fr)"><li><h3>Apply Online</h3><p>Send the class and your mobile number.</p></li><li><h3>We Call You</h3><p>We help you choose the batch.</p></li><li><h3>Pay</h3><p>bKash, Nagad, Rocket, bank or at the office.</p></li><li class="amber"><h3>Get Access</h3><p>The office confirms and sends the Student ID and PIN.</p></li></ol>') +
+        sec("How Enrollment Works", '<ol class="steps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))"><li><h3>Apply Online</h3><p>Send the class and your mobile number.</p></li><li><h3>We Call You</h3><p>We help you choose the batch.</p></li><li><h3>Pay</h3><p>bKash, Nagad, Rocket, bank or at the office.</p></li><li class="amber"><h3>Get Access</h3><p>The office confirms and sends the Student ID and PIN.</p></li></ol>') +
         sec("Questions Guardians Ask", '<details class="faq"><summary>Is there a Bangla version and an English version batch?</summary><p>Yes. Choose the version when you apply. Both follow the same syllabus and the same exams.</p></details><details class="faq"><summary>When do we get access to classes?</summary><p>As soon as the office confirms your payment. You receive a Student ID and PIN for the private Student Portal.</p></details><details class="faq"><summary>Can we try a class first?</summary><p>Yes. <a href="free-class.html">Book a free class</a>; no account is needed.</p></details>');
       document.getElementById("cd-body").innerHTML = body;
       var side = document.getElementById("cd-side");
       side.innerHTML = card(c, { nocta: true }) + '<div class="panel" style="margin-top:16px"><h3 style="font-size:18px">' + (c.upcoming ? "Join the Waitlist" : c.kind === "free" ? "Book Your Free Class" : "Apply for This Course") + '</h3>' +
         (c.kind === "free" ? '<a class="btn btn-amber btn-block" href="free-class.html">Book Free Class</a>' :
-        '<a class="btn btn-amber btn-block" href="free-class.html?class=' + encodeURIComponent(c.cls) + '&course=' + encodeURIComponent(c.short) + '">' + (c.upcoming ? "Join Waitlist" : "Apply Now") + '</a><p class="form-note">Our admission team calls you within one working day.</p>') + "</div>";
+        '<a class="btn btn-amber btn-block" href="free-class.html?class=' + encodeURIComponent(c.cls === "kids" ? "" : c.cls) + '&course=' + encodeURIComponent(c.short) + '">' + (c.upcoming ? "Join Waitlist" : "Apply Now") + '</a><p class="form-note">Our admission team calls you within one working day.</p>') + "</div>";
       var af = document.getElementById("apply-form");
       if (af) {
         QEC_API.me().then(function (a) { if (a) document.getElementById("apply-note").textContent = "Applying as " + a.name + "."; });
