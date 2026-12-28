@@ -77,11 +77,13 @@
   }
 
   window.QEC_FORMS.free = function (d) {
-    return send({ kind: "free", name: d.student, guardian: d.guardian, phone: d.phone, grade: d["class"], mode: d.mode, course: d.course || "", request: d.request || "", slot: d.request === "Admission" ? "" : d.slot || "", website: d.website || "" },
+    return send({ kind: "free", name: d.student, guardian: d.guardian, phone: d.phone, grade: d["class"], mode: d.mode, course: d.course || "", request: d.request || "", slot: d.request === "Admission" ? "" : d.slot || "", gmail: AUTO.indexOf(d["class"]) >= 0 ? d.gmail || "" : "", website: d.website || "" },
       { kind: "free", name: d.student, guardian: d.guardian, phone: d.phone, grade: d["class"], mode: d.mode, course: d.course || "", message: d.request ? "Request: " + d.request : "", website: d.website || "" })
       .then(function (r) {
         var w = document.getElementById("free-when");
         if (w) w.textContent = r.slot ? "Your free class: " + dayText(r.slot.d) + ", " + t12(r.slot.s) + "." : r.full ? "That class has just filled up. We call you to fix another day." : "";
+        var pg = document.getElementById("free-page"), ok = /^https:\/\/student\.[a-z0-9.-]+\/spin\/[0-9a-f]{32}$/.test(r.page || "");
+        if (pg) { pg.hidden = !ok; if (ok) { pg.href = r.page; if (w) w.textContent = "Registered. The days and the Join button are on your child's own page. Keep the link."; } }
         slots(); return r;
       });
   };
@@ -95,7 +97,7 @@
   };
 
   /* open demo classes: the family can choose a day when the office has planned one for that class */
-  var OPEN = [];
+  var OPEN = [], AUTO = []; /* AUTO: classes where the registration gives the family an own page at once */
   function dayText(d) { var x = new Date(d + "T00:00:00Z"); return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][x.getUTCDay()] + ", " + x.getUTCDate() + " " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][x.getUTCMonth()]; }
   function t12(t) { var h = +t.slice(0, 2); return (h % 12 || 12) + t.slice(2) + (h < 12 ? " AM" : " PM"); }
   function draw() {
@@ -104,10 +106,11 @@
     var L = adm ? [] : OPEN.filter(function (x) { return x.c === c && (m === "offline") === (x.m === "Offline"); });
     s.innerHTML = '<option value="">Call Me to Fix a Day</option>'; L.forEach(function (x) { var o = document.createElement("option"); o.value = x.id; o.textContent = dayText(x.d) + ", " + t12(x.s) + " to " + t12(x.e) + (x.v ? " (" + x.v + ")" : ""); s.appendChild(o); });
     s.value = L.some(function (x) { return String(x.id) === keep; }) ? keep : ""; box.hidden = !L.length;
+    var gm = document.getElementById("gmail-field"); if (gm) gm.hidden = adm || m === "offline" || AUTO.indexOf(c) < 0;
   }
   function slots() {
     if (!document.getElementById("slot-field")) return;
-    fetch(CORE + "options").then(function (r) { return r.json(); }).then(function (j) { OPEN = (j && j.ok && j.slots) || []; draw(); }).catch(function () {});
+    fetch(CORE + "options").then(function (r) { return r.json(); }).then(function (j) { OPEN = (j && j.ok && j.slots) || []; AUTO = (j && j.ok && j.auto) || []; draw(); }).catch(function () {});
   }
 
   /* free-class.html?class=5&course=Pre-Cadet%20Builder ➜ pre-fill the form */
