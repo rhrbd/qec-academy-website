@@ -69,10 +69,32 @@
         '<div class="meta"><span>' + ICON.clock + esc(c.duration) + "</span><span>" + ICON.live + esc(c.perWeek) + "</span><span>" + ICON.pin + esc(modeText(c)) + "</span><span>" + ICON.cal + "Starts " + esc(c.start) + "</span></div>" +
         (opts.compact ? "" : '<ul class="flist">' + c.features.slice(0, 3).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>") +
       "</div>" +
-      '<div class="cfoot"><span class="price">' + esc(c.feeText) + (c.sample ? '<span class="ph-dot" title="Sample content"></span>' : "") +
+      '<div class="cfoot"><span class="price" data-fee="' + esc(c.id) + '"><span class="amt">' + esc(c.feeText) + "</span>" + (c.sample ? '<span class="ph-dot" title="Sample content"></span>' : "") +
         "<small>" + (c.kind === "free" ? "No Payment Needed" : c.upcoming ? "Waitlist Is Open" : "Bangla & English Version") + "</small></span>" + (opts.nocta ? "" : cta(c)) + "</div></article>";
   }
   window.QEC_UI = { card: card, ICON: ICON, modeText: modeText };
+
+  /* ---------- fees and prices: written once in the staff portal (Website, Course Fees), shown here at once ---------- */
+  var FEES = null;
+  function taka(n) { return "৳" + Number(n).toLocaleString("en-US"); }
+  function feesOf(id) { var c = C.courses.filter(function (x) { return x.id === id; })[0]; return c && c.fees && FEES ? FEES.classes.filter(function (f) { return c.fees.indexOf(f.c) >= 0; }) : []; }
+  function drawFees() {
+    if (!FEES || !FEES.on) return;
+    document.querySelectorAll("[data-fee]").forEach(function (e) {
+      var id = e.getAttribute("data-fee"), a = e.querySelector(".amt"), L = feesOf(id), x = FEES.items[id]; if (!a) return;
+      var t = x ? x.p : ""; if (L.length) { var m = L.map(function (f) { return f.month; }), lo = Math.min.apply(0, m), hi = Math.max.apply(0, m); t = (lo === hi ? taka(lo) : taka(lo) + "–" + Number(hi).toLocaleString("en-US")) + " / Month"; }
+      if (t && a.textContent !== t) a.textContent = t;
+    });
+    var box = document.getElementById("cd-fee"), R = box ? feesOf(QEC.param("id")) : [];
+    if (box && R.length && !box.getAttribute("data-on")) {
+      box.setAttribute("data-on", "1");
+      box.innerHTML = '<div class="tbl-wrap"><table class="tbl"><caption class="sr">Course fee by class</caption><thead><tr><th scope="col">Class</th><th scope="col">First Month</th><th scope="col">Every Next Month</th><th scope="col">12 Months</th></tr></thead><tbody>' +
+        R.map(function (f) { return '<tr><th scope="row">' + esc(f.c) + (f.note ? '<br><small class="muted">' + esc(f.note) + "</small>" : "") + "</th><td>" + taka(f.first) + "</td><td>" + taka(f.month) + "</td><td>" + taka(f.year) + "</td></tr>"; }).join("") +
+        '</tbody></table></div><p class="muted" style="margin-top:10px">The first month is paid at the admission. Ask about packages and offers: <a href="tel:+8801841233235">01841-233235</a>.</p>';
+    }
+  }
+  if (window.fetch) fetch((window.QEC_CORE || "https://student." + (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(location.hostname.replace(/^www\./, "")) && !/github\.io$|^[\d.]+$/.test(location.hostname) ? location.hostname.replace(/^www\./, "") : "qecacademy.com") + "/api/web/") + "fees")
+    .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) { FEES = j; drawFees(); } }).catch(function () {});
 
   /* home / any grid: <div class="ccards" data-cards="pc4,pc5,pc6"> */
   document.querySelectorAll("[data-cards]").forEach(function (g) {
@@ -96,7 +118,7 @@
         '<div class="empty"><b>No program matches these filters.</b><br>Try another class, or show everything. <br><button class="btn btn-ghost btn-sm" type="button" id="clear-filters" style="margin-top:14px">Show All Programs</button></div>';
       var cl = document.getElementById("clear-filters");
       if (cl) cl.addEventListener("click", function () { state = { cls: "any", prog: "any", mode: "any" }; sync(); });
-      bindTilt(grid); reveal(grid.children);
+      bindTilt(grid); reveal(grid.children); drawFees();
     };
     var sync = function () {
       document.querySelectorAll(".fbtn").forEach(function (b) { b.setAttribute("aria-pressed", String(state[b.getAttribute("data-f")] === b.getAttribute("data-v"))); });
@@ -123,6 +145,7 @@
       var body = sec("What Your Child Gets", '<ul class="ticks">' + c.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>") +
         sec("Subjects", '<div class="subj">' + c.subjects.map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</div>") +
         (c.outcomes.length ? sec("By the End of the Course", '<ul class="ticks">' + c.outcomes.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>") : "") +
+        (c.fees ? sec("Course Fee", '<div id="cd-fee"><p>Please call <a href="tel:+8801841233235">01841-233235</a> for the fee.</p></div>') : "") +
         sec("How Enrollment Works", '<ol class="steps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))"><li><h3>Apply Online</h3><p>Send the class and your mobile number.</p></li><li><h3>We Call You</h3><p>We help you choose the batch.</p></li><li><h3>Pay</h3><p>bKash, Nagad, Rocket, bank or at the office.</p></li><li class="amber"><h3>Get Access</h3><p>The office confirms and sends the Student ID and PIN.</p></li></ol>') +
         sec("Questions Guardians Ask", '<details class="faq"><summary>Is there a Bangla version and an English version batch?</summary><p>Yes. Choose the version when you apply. Both follow the same syllabus and the same exams.</p></details><details class="faq"><summary>When do we get access to classes?</summary><p>As soon as the office confirms your payment. You receive a Student ID and PIN for the private Student Portal.</p></details><details class="faq"><summary>Can we try a class first?</summary><p>Yes. <a href="free-class.html">Book a free class</a>; no account is needed.</p></details>');
       document.getElementById("cd-body").innerHTML = body;
@@ -156,7 +179,7 @@
         '<span class="series">' + esc(b.series) + '</span><span class="title">' + esc(b.title) + '</span><span class="cls">' + esc(b.cls) + "</span>" +
         '<img src="assets/img/mark.png" alt=""></div><div class="book-body"><h3>' + esc(b.series + " " + b.title) + '<span class="ph-dot" title="Sample title"></span></h3>' +
         "<p>" + esc(b.cls) + ". Chapter practice, solved examples and test papers.</p>" +
-        '<div class="book-foot"><span class="price">' + esc(b.price) + '</span><a class="btn btn-ghost btn-sm" href="#order" data-book="' + esc(b.title + ", " + b.cls) + '" data-cls="' + esc(b.cls) + '">Request</a></div></div></article>';
+        '<div class="book-foot"><span class="price" data-fee="' + esc(b.id) + '"><span class="amt">' + esc(b.price) + '</span></span><a class="btn btn-ghost btn-sm" href="#order" data-book="' + esc(b.title + ", " + b.cls) + '" data-cls="' + esc(b.cls) + '">Request</a></div></div></article>';
     }).join("");
     bookGrid.addEventListener("click", function (e) {
       var a = e.target.closest("[data-book]"), i = document.getElementById("b-books"), c = document.getElementById("b-class"); if (!a || !i) return;

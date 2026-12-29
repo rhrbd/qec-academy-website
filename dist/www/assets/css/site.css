@@ -737,3 +737,4 @@ a.tcard:hover .tav{transform:scale(1.06) rotate(-3deg)}
 .tels{display:grid;grid-template-columns:repeat(2,max-content);gap:8px 32px;font-weight:700}
 @media(max-width:560px){.footer-org b{display:block}}
 .hero-one{color:#ffd27a;font-size:clamp(16px,4.4vw,22px);font-weight:700;line-height:1.5;margin:10px 0 6px;text-wrap:balance}
+.cd-grid>*{min-width:0}#cd-fee .tbl{min-width:0}@media(max-width:480px){#cd-fee .tbl th,#cd-fee .tbl td{padding:10px 8px;font-size:14px}}
