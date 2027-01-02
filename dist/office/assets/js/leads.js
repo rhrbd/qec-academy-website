@@ -77,13 +77,13 @@
   }
 
   window.QEC_FORMS.free = function (d) {
-    return send({ kind: "free", name: d.student, guardian: d.guardian, phone: d.phone, grade: d["class"], mode: d.mode, course: d.course || "", request: d.request || "", slot: d.request === "Admission" ? "" : d.slot || "", gmail: AUTO.indexOf(d["class"]) >= 0 ? d.gmail || "" : "", website: d.website || "" },
-      { kind: "free", name: d.student, guardian: d.guardian, phone: d.phone, grade: d["class"], mode: d.mode, course: d.course || "", message: d.request ? "Request: " + d.request : "", website: d.website || "" })
+    return send({ kind: "free", name: d.student, guardian: d.guardian, phone: d.phone, grade: d["class"], mode: d.mode, course: d.course || "", request: d.request || "", slot: d.request === "Admission" ? "" : d.slot || "", gmail: d.gmail || "", ver: d.version || "", website: d.website || "" },
+      { kind: "free", name: d.student, guardian: d.guardian, phone: d.phone, grade: d["class"], mode: d.mode, course: d.course || "", message: (d.request ? "Request: " + d.request : "") + (d.version ? " | Version: " + d.version : ""), website: d.website || "" })
       .then(function (r) {
         var w = document.getElementById("free-when");
         if (w) w.textContent = r.slot ? "Your free class: " + dayText(r.slot.d) + ", " + t12(r.slot.s) + "." : r.full ? "That class has just filled up. We call you to fix another day." : "";
-        var pg = document.getElementById("free-page"), ok = /^https:\/\/student\.[a-z0-9.-]+\/spin\/[0-9a-f]{32}$/.test(r.page || "");
-        if (pg) { pg.hidden = !ok; if (ok) { pg.href = r.page; if (w) w.textContent = "Registered. The days and the Join button are on your child's own page. Keep the link."; } }
+        var pg = document.getElementById("free-page"), ok = /^https:\/\/student\.[a-z0-9.-]+\/(spin|trial)\/[0-9a-f]{32}$/.test(r.page || "");
+        if (pg) { pg.hidden = !ok; if (ok) { pg.href = r.page; if (w) w.textContent = "Registered. Open your child's own page: check the version, class time and Gmail there. The Join button comes on the same page. Keep the link."; } }
         slots(); return r;
       });
   };
@@ -106,7 +106,7 @@
     var L = adm ? [] : OPEN.filter(function (x) { return x.c === c && (m === "offline") === (x.m === "Offline"); });
     s.innerHTML = '<option value="">Call Me to Fix a Day</option>'; L.forEach(function (x) { var o = document.createElement("option"); o.value = x.id; o.textContent = dayText(x.d) + ", " + t12(x.s) + " to " + t12(x.e) + (x.v ? " (" + x.v + ")" : ""); s.appendChild(o); });
     s.value = L.some(function (x) { return String(x.id) === keep; }) ? keep : ""; box.hidden = !L.length;
-    var gm = document.getElementById("gmail-field"); if (gm) gm.hidden = adm || m === "offline" || AUTO.indexOf(c) < 0;
+    var gm = document.getElementById("gmail-field"); if (gm) gm.hidden = adm || m === "offline";
   }
   function slots() {
     if (!document.getElementById("slot-field")) return;
